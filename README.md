@@ -8,3 +8,4 @@ A repository for my solutions to [Advent of Code](https://adventofcode.com/). Se
 * [2023](2023)
 * [2024](2024)
 * [2025](2025)
+* [2026](2026)
