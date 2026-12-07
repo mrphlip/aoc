@@ -141,6 +141,13 @@ class BaseMatrix(object):
 	def solve(self, other):
 		if self.width != self.height:
 			raise ValueError("Not square")
+		_, result, _, is_solved = self.reduce(other)
+		if is_solved:
+			return result
+		else:
+			raise ValueError("Matrix is singular")
+
+	def reduce(self, other):
 		if self.height != len(other):
 			raise ValueError("Matrices not same height")
 		# make scratch lists
@@ -152,10 +159,13 @@ class BaseMatrix(object):
 			other = [ConstVector(i) for i in other]
 			isvector = False
 		# solve forward
+		rowix = 0
+		colpos = [None] * self.width
 		for x in range(self.width):
+			#print(f"fwd: {x}/{self.width}, {rowix}/{self.height}", end="        \r")
 			# find a non-zero value in this column
 			found_indivisible = False
-			for y in range(x, self.height):
+			for y in range(rowix, self.height):
 				if scratch[y][x]:
 					if not hasattr(scratch[y][x], 'divisible') or scratch[y][x].divisible():
 						break
@@ -168,24 +178,33 @@ class BaseMatrix(object):
 					#print(Matrix(other))
 					raise ValueError("Matrix column is indivisible")
 				else:
-					raise ValueError("Matrix is singular")
-			if x != y:
-				other[x], other[y] = other[y], other[x]
-				scratch[x], scratch[y] = scratch[y], scratch[x]
-			other[x] = other[x] / scratch[x][x]
-			scratch[x] = scratch[x] / scratch[x][x]
-			for y in range(x+1, self.height):
-				other[y] = other[y] - scratch[y][x] * other[x]
-				scratch[y] = scratch[y] - scratch[y][x] * scratch[x]
+					continue
+			colpos[x] = rowix
+			if rowix != y:
+				other[rowix], other[y] = other[y], other[rowix]
+				scratch[rowix], scratch[y] = scratch[y], scratch[rowix]
+			other[rowix] = other[rowix] / scratch[rowix][x]
+			scratch[rowix] = scratch[rowix] / scratch[rowix][x]
+			for y in range(rowix+1, self.height):
+				other[y] = other[y] - scratch[y][x] * other[rowix]
+				scratch[y] = scratch[y] - scratch[y][x] * scratch[rowix]
+			rowix += 1
+		#print()
+		# if we didn't use all rows, trim the matrix
+		if rowix < self.height:
+			scratch = scratch[:rowix]
+			other = other[:rowix]
 		# back-solve
 		for x in range(self.width-1, -1, -1):
-			for y in range(x):
-				other[y] = other[y] - scratch[y][x] * other[x]
-				scratch[y] = scratch[y] - scratch[y][x] * scratch[x]
+			#print(f"back: {x}/{self.width}", end="        \r")
+			if colpos[x] is not None:
+				for y in range(colpos[x]):
+					other[y] = other[y] - scratch[y][x] * other[colpos[x]]
+					scratch[y] = scratch[y] - scratch[y][x] * scratch[colpos[x]]
 		if isvector:
-			return self.VECTORCLASS([i for i, in other])
+			return type(self)(scratch), self.VECTORCLASS([i for i, in other]), colpos, rowix == self.width
 		else:
-			return type(self)(other)
+			return type(self)(scratch), type(self)(other), colpos, rowix == self.width
 
 	def invert(self, zero=0, one=1):
 		return self.solve(self.identity(self.height, zero, one))

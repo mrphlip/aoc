@@ -42,9 +42,14 @@ class BaseVector(object):
 			raise TypeError("Cannot divide by a vector")
 		return type(self)(i/other for i in self)
 	__truediv__ = __div__
+	def __floordiv__(self, other):
+		if hasattr(other, '__iter__'):
+			raise TypeError("Cannot divide by a vector")
+		return type(self)(i//other for i in self)
 	def __rdiv__(self, other):
 		raise TypeError("Cannot divide by a vector")
 	__rtruediv__ = __rdiv__
+	__rfloordiv__ = __rdiv__
 
 	def __neg__(self):
 		return type(self)(-i for i in self)
