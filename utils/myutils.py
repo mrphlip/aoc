@@ -134,3 +134,36 @@ def factor(n, limit=None, unlimit=0):
 				unlimit -= 1
 		if n <= 1:
 			break
+
+def basen(n, base):
+	"""Convert number to arbitrary base, as a sequence of digit values, least-significant first.
+
+	eg list(basen(123, 16)) == [11, 7]"""
+	while n > 0:
+		n, digit = divmod(n, base)
+		yield digit
+
+def basenstr(n, base, digits="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"):
+	"""Convert number to arbitrary base, as a string.
+
+	eg basenstr(123, 16) == "7B" """
+	return "".join(digits[i] for i in basen(n, base))[::-1]
+
+def frombasen(seq, base):
+	"""Convert base-n digit sequence, least-significant first, to a number.
+
+	eg frombasen([11, 7], 16) == 123"""
+	n = 0
+	pos = 1
+	for i in seq:
+		n += i * pos
+		pos *= base
+	return n
+
+def frombasenstr(s, base, digits="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"):
+	"""Convert base-n string to a number.
+
+	eg frombasenstr("7B", 16) == 123
+
+	Note that int(s, base) is almost certainly better than this."""
+	return frombasen((digits.index(c) for c in s[::-1]), base)
