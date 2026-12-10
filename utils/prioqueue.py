@@ -65,3 +65,6 @@ class PrioQueue:
 
 	def __contains__(self, key):
 		return key in self._entries
+
+	def __len__(self):
+		return len(self._entries)

@@ -14,11 +14,11 @@ def dijkstra(start_pos, neighbours, target=None, heuristic=None):
 		for n, ndist in neighbours(node):
 			if n in distmap:
 				continue
-			newscore = dist + ndist
+			newdist = newscore = dist + ndist
 			if heuristic:
 				newscore += heuristic(n)
 			if n not in todo or todo[n][0] > newscore:
-				todo[n] = newscore, (dist + ndist, {node})
+				todo[n] = newscore, (newdist, {node})
 			elif todo[n][0] == newscore:
 				todo[n][1][1].add(node)
 	return distmap
